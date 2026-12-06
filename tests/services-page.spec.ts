@@ -8,9 +8,10 @@ for (const width of [320, 375, 768, 1440]) {
     await expect(page.locator("h1")).toHaveText("FROM IDEA.TO WEBSITE.");
     await expect(page.locator(".srv-section")).toHaveCount(8);
     await expect(page.locator(".srv-price strong")).toHaveText([
-      "€650",
-      "€1.000",
-      "€750",
+      "€350",
+      "€500",
+      "€800",
+      "Su misura",
       "€1.500",
     ]);
     await expect(page.locator(".srv-price small")).toHaveText([
