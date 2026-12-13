@@ -9,6 +9,28 @@ let paused = false;
 let initialLoad = true;
 let cleanup = () => {};
 
+// Keep the original breaks, emphasis, links and spacing in the heading.
+function prepareWords(heading: HTMLElement) {
+  const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode as Text;
+    if (!node.parentElement?.closest('[aria-hidden="true"]')) nodes.push(node);
+  }
+  let index = 0;
+  for (const node of nodes) {
+    const pieces = node.data.split(/(\s+)/).map(part => {
+      if (!part.trim()) return part;
+      const word = document.createElement("span");
+      word.className = "rise-word";
+      word.textContent = part;
+      word.style.setProperty("--word-delay", Math.min(index++, 8) * 55 + "ms");
+      return word;
+    });
+    node.replaceWith(...pieces);
+  }
+}
+
 function configureMotion() {
   cleanup();
   const enabled = !preference.matches && !paused;
@@ -30,13 +52,19 @@ function configureMotion() {
 
   const panel = visual?.closest<HTMLElement>(".hero-art");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const cursor = panel?.querySelector<HTMLElement>(".design-cursor");
   const resetPointer = () => {
+    if (cursor) cursor.hidden = true;
     visual?.style.removeProperty("--pointer-x");
     visual?.style.removeProperty("--pointer-y");
   };
   const followPointer = (event: PointerEvent) => {
     if (!panel || !visual || !finePointer.matches || event.pointerType === "touch") return;
     const rect = panel.getBoundingClientRect();
+    if (cursor) {
+      cursor.hidden = !!(event.target as Element).closest("button");
+      cursor.style.translate = `${event.clientX - rect.left + 13}px ${event.clientY - rect.top + 13}px`;
+    }
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
     visual.style.setProperty("--pointer-x", `${x * 22}px`);
@@ -47,7 +75,17 @@ function configureMotion() {
   panel?.addEventListener("pointercancel", resetPointer);
 
   const cards = ".project, .service-grid article, .quest-visual, .case-media, .srv-tool-row";
-  const headings = ".index-hero h1, .case-hero h1, .srv-hero h1, .cp-hero h1";
+  const headings = "main:not(.legal-page) :is(h1:not(#hero-title), h2)";
+  const copy = [
+    ".hero-bottom p", ".section-heading p", ".services-intro p", ".service-grid h3",
+    ".service-grid article > p", ".about-copy p", ".contact-bottom p", ".quest-headline",
+    ".project-caption p", ".project-caption a > span", ".index-intro p",
+    ".case-hero-bottom p", ".case-prose p", "p.case-prose", ".story-columns p",
+    ".srv-hero-bottom p", ".srv-prose p", ".srv-lead", ".srv-tool-row h3",
+    ".srv-timeline li p", ".srv-price-description", ".ap-prose p", ".ap-lead",
+    ".ap-principles h3", ".ap-principles p", ".cp-intro p", ".cp-lead", ".cp-next li h3", ".cp-next li p",
+    ".cp-form-intro p", "main:not(.legal-page) .eyebrow",
+  ].join(",");
   // A caption can be well below the top of a tall image. Animate its arrow
   // only when the arrow itself reaches the viewport.
   const accents = [
@@ -75,15 +113,20 @@ function configureMotion() {
           rows.set(parent, { top, column });
           element.style.setProperty("--card-delay", Math.min(column, 4) * 65 + "ms");
         }
+        if (element.classList.contains("motion-title")) prepareWords(element);
         element.classList.add("is-revealed");
       }
     },
-    { threshold: 0 },
+    { threshold: 0, rootMargin: "0px 0px 12px" },
   );
 
   const clearReveal = (element: HTMLElement) => {
     observer.unobserve(element);
-    element.classList.remove("will-reveal", "is-revealed", "motion-card", "motion-title");
+    if (element.classList.contains("motion-title")) {
+      element.querySelectorAll(".rise-word").forEach(word => word.replaceWith(word.textContent ?? ""));
+      element.normalize();
+    }
+    element.classList.remove("will-reveal", "is-revealed", "motion-card", "motion-title", "motion-copy");
     element.style.removeProperty("--card-delay");
   };
   // Never mask a focused link or a destination reached from a project card.
@@ -94,7 +137,7 @@ function configureMotion() {
   };
   const atStart = initialLoad && !location.hash && window.scrollY === 0;
   const targets = document.querySelectorAll<HTMLElement>(
-    [cards, headings, accents, ".about-visual"].join(","),
+    [cards, headings, copy, accents, ".about-visual"].join(","),
   );
   for (const element of targets) {
     const card = element.matches(cards);
@@ -103,6 +146,7 @@ function configureMotion() {
     element.classList.add("will-reveal");
     if (card) element.classList.add("motion-card");
     if (title) element.classList.add("motion-title");
+    if (element.matches(copy)) element.classList.add("motion-copy");
     observer.observe(element);
   }
   showDestination();

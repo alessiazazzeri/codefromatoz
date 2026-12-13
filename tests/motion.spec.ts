@@ -8,7 +8,7 @@ for (const width of [390, 1440]) {
     await expect(page.locator("html")).toHaveClass(/motion-enabled/);
     const letter = page.locator(".sculpture-a");
     const ring = page.locator(".sculpture-ring-secondary");
-    await expect(letter).toHaveCSS("animation-name", "none");
+    await expect(letter).toHaveCSS("animation-name", "monogram-in");
     await expect(ring).toHaveCSS("animation-name", "ring-settle");
     await expect(page.locator("em.hero-word")).toHaveCSS("animation-delay", "0.16s");
     const toggle = page.getByRole("button", {
@@ -17,7 +17,7 @@ for (const width of [390, 1440]) {
     await expect(toggle).toBeVisible();
     await expect(page.locator(".sculpture-star")).toHaveCSS(
       "animation-name",
-      "star-turn",
+      "turn-mark",
     );
     await expect(ring).toHaveCSS("animation-iteration-count", "1");
     await expect(letter).toHaveCSS("translate", "none");
@@ -54,7 +54,12 @@ for (const width of [390, 1440]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     for (const element of await page.locator(".will-reveal").all()) {
       await element.scrollIntoViewIfNeeded();
-      await expect(element).toHaveCSS("opacity", "1");
+      // Caption and service copy intentionally use the site's muted ink.
+      const ink = await element.evaluate(el =>
+        el.matches(".project-caption p") ? "0.7" :
+        el.matches(".service-grid p, .muted") ? "0.65" : "1"
+      );
+      await expect(element).toHaveCSS("opacity", ink);
     }
     await page.evaluate(async () => {
       await Promise.all(
@@ -96,6 +101,7 @@ test("hero interattiva e anteprima completa anche con tastiera", async ({ page }
   const sculpture = page.locator(".sculpture");
   const offset = () => sculpture.evaluate(e => e.style.getPropertyValue("--pointer-x"));
   await expect.poll(offset).not.toBe("");
+  await expect(page.locator(".design-cursor")).toBeVisible();
   await page.mouse.move(10, 10);
   await expect.poll(offset).toBe("");
 
@@ -103,6 +109,9 @@ test("hero interattiva e anteprima completa anche con tastiera", async ({ page }
   const image = project.locator("img");
   await project.hover();
   await expect(image).toHaveCSS("translate", "none");
+  await expect(image).toHaveCSS("scale", "1.07");
+  await expect(project.locator(".project-caption > span")).toHaveCSS("transform", "matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)");
+  await page.mouse.move(10, 10);
   await expect(image).toHaveCSS("scale", "none");
   await expect(art.locator(".sculpture-a")).toHaveCSS("translate", "none");
   await project.locator("a").focus();
@@ -160,3 +169,28 @@ test("ingressi interni e movimento ridotto", async ({ page }) => {
     await expect(page.locator(".will-reveal")).toHaveCount(0);
   }
 });
+
+for (const width of [390, 1440]) {
+  test(`titoli in sequenza e paragrafi interi a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/", "/work", "/about", "/services", "/contact", "/work/add-group"]) {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.goto(path);
+      const heading = page.locator(path === "/" ? "#work-title" : "main h1");
+      await heading.scrollIntoViewIfNeeded();
+      const parts = heading.locator(".rise-word");
+      await expect(parts.first()).toHaveCSS("animation-name", "word-rise");
+      await expect(parts.nth(1)).toHaveCSS("animation-delay", "0.055s");
+      const copy = page.locator("main p.motion-copy").first();
+      await copy.scrollIntoViewIfNeeded();
+      await expect(copy).toHaveCSS("animation-name", "copy-rise");
+      await expect(copy.locator(".rise-word")).toHaveCount(0);
+      const text = await heading.textContent();
+      const height = await heading.evaluate(el => el.clientHeight);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await expect(parts).toHaveCount(0);
+      expect(await heading.textContent()).toBe(text);
+      expect(await heading.evaluate(el => el.clientHeight)).toBe(height);
+    }
+  });
+}
