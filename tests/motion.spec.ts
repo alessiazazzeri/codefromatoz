@@ -117,3 +117,40 @@ test("hero interattiva e anteprima completa anche con tastiera", async ({ page }
   await expect(image).toHaveCSS("translate", "none");
   await expect(words.first()).toHaveCSS("animation-name", "none");
 });
+
+for (const width of [390, 1440]) {
+  test(`ingresso card e ritmo per riga a ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    const projects = page.locator("#work .project");
+    await projects.first().scrollIntoViewIfNeeded();
+    await expect(projects.first()).toHaveCSS("animation-name", "card-arrive");
+    await projects.nth(1).scrollIntoViewIfNeeded();
+    await expect(projects.nth(1)).toHaveCSS("animation-delay", width === 390 ? "0s" : "0.09s");
+    await projects.first().locator("a").focus();
+    await expect(projects.first()).toHaveCSS("animation-name", "none");
+    await page.goto("/work#add-group");
+    await expect(page.locator("#add-group")).not.toHaveClass(/will-reveal/);
+    await expect(page.locator("#add-group")).toBeInViewport();
+  });
+}
+
+test("ingressi interni e movimento ridotto", async ({ page }) => {
+  for (const [path, selector] of [
+    ["/work", ".editorial-grid .project"],
+    ["/work/elena-bianchi", ".visual-gallery .case-media"],
+    ["/services", ".srv-price-row"],
+    ["/about", ".ap-principles li"],
+    ["/contact", ".cp-next li"],
+  ]) {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto(path);
+    const card = page.locator(selector).first();
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toHaveCSS("animation-name", "card-arrive");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(card).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".will-reveal")).toHaveCount(0);
+  }
+});

@@ -1212,15 +1212,28 @@ sup {
   from { rotate: -110deg; scale: .2; }
   to { rotate: 0deg; scale: 1; }
 }
-@keyframes work-rise {
-  from { transform: translateY(.15em) rotate(3deg) scale(.94); }
+/* Keep the grid in place while each panel unfolds towards the viewer. */
+@keyframes card-arrive {
+  from {
+    transform: perspective(1100px) translateY(min(12vw, 105px)) rotateX(28deg) rotateZ(var(--tilt, -5deg)) scale(.83);
+    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
+  }
+  48% { clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); }
+  72% {
+    transform: perspective(1100px) translateY(-5px) rotateX(-2deg) rotateZ(0deg) scale(1);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+@keyframes card-detail {
+  from { transform: translateY(1.2em) skewX(-8deg); clip-path: inset(0 0 100%); }
+  to { transform: none; clip-path: inset(-8%); }
+}
+@keyframes image-settle {
+  from { scale: 1.18; }
+  to { scale: 1; }
 }
 @keyframes assemble {
   from { scale: .72; rotate: var(--entry-angle, 18deg); }
-}
-@keyframes uncover {
-  from { clip-path: inset(0 0 42%); }
-  to { clip-path: inset(0); }
 }
 @keyframes hero-arrive {
   from {
@@ -1302,18 +1315,28 @@ sup {
   .hero-intro .sculpture-arrow {
     animation: spark-pop 850ms cubic-bezier(.2,.8,.25,1) 420ms backwards;
   }
-  .motion-enabled #work .section-heading.is-revealed h2 em {
-    display: inline-block;
-    animation: work-rise 650ms cubic-bezier(.2,.8,.2,1) 90ms backwards;
+  /* The full-card link relies on an untransformed h3 and anchor. */
+  .motion-enabled .motion-card .project-caption h3 a > span { display: block; }
+  .motion-enabled .motion-card:nth-child(even) { --tilt: 5deg; }
+  /* Keep the service grid borders and hover targets fixed during entry. */
+  .motion-enabled .motion-card.is-revealed:not(.service-grid article),
+  .motion-enabled .service-grid .motion-card.is-revealed .service-meta {
+    transform-origin: 50% 30%;
+    animation: card-arrive 880ms cubic-bezier(.22,.74,.28,1) var(--card-delay, 0ms) backwards;
   }
-  .motion-enabled #work .project.is-revealed .project-art {
-    animation: uncover 800ms cubic-bezier(.2,.8,.2,1) backwards;
+  .motion-enabled .motion-card.is-revealed .project-art img {
+    transform-origin: center top;
+    animation: image-settle 1100ms cubic-bezier(.2,.8,.25,1) var(--card-delay, 0ms) backwards;
   }
-  .motion-enabled #work .project:nth-child(even).is-revealed .project-art {
-    animation-delay: 90ms;
+  .motion-enabled .motion-card.is-revealed :is(.project-caption h3 a > span, .project-caption p, .service-meta + h3, .service-meta ~ p) {
+    animation: card-detail 540ms cubic-bezier(.2,.8,.25,1) calc(var(--card-delay, 0ms) + 280ms) backwards;
   }
-  .motion-enabled #work .project:focus-within .project-art {
-    animation: none;
+  .motion-enabled .service-grid .motion-card.is-revealed .service-meta ~ p {
+    animation-delay: calc(var(--card-delay, 0ms) + 360ms);
+  }
+  .motion-enabled .motion-title.is-revealed {
+    transform-origin: center bottom;
+    animation: word-rise 760ms cubic-bezier(.25,.72,.24,1) backwards;
   }
   .motion-enabled #work .index-image--home .portfolio-image {
     transition: translate 550ms cubic-bezier(.2,.7,.2,1);
@@ -1329,7 +1352,7 @@ sup {
     transition-duration: 1.6s;
   }
   .motion-enabled #services .is-revealed .service-symbol {
-    animation: assemble 650ms cubic-bezier(.2,.85,.25,1.25) backwards;
+    animation: assemble 650ms cubic-bezier(.2,.85,.25,1.25) calc(var(--card-delay, 0ms) + 180ms) backwards;
   }
   .motion-enabled .hero-bottom {
     animation-delay: 0.2s;
@@ -1346,16 +1369,12 @@ sup {
     animation-direction: reverse;
     animation-duration: 85s;
   }
-  .motion-enabled .will-reveal {
+  .motion-enabled .will-reveal:not(.motion-card, .motion-title) {
     transform: translateY(18px);
-    transition: transform 0.75s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 750ms cubic-bezier(.2,.7,.2,1);
   }
-  .motion-enabled .will-reveal.is-revealed {
-    opacity: 1;
+  .motion-enabled .will-reveal.is-revealed:not(.motion-card, .motion-title) {
     transform: none;
-  }
-  .motion-enabled .project:nth-child(even).will-reveal {
-    transition-delay: 0.08s;
   }
   .marquee:hover .marquee-track {
     animation-play-state: paused;

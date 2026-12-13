@@ -6,6 +6,7 @@ const hero = document.querySelector<HTMLElement>(".hero");
 // Only play the entrance on initial load, never on resume.
 root.classList.toggle("hero-intro", !!hero && !preference.matches && window.scrollY === 0);
 let paused = false;
+let initialLoad = true;
 let cleanup = () => {};
 
 function configureMotion() {
@@ -45,26 +46,69 @@ function configureMotion() {
   panel?.addEventListener("pointerleave", resetPointer);
   panel?.addEventListener("pointercancel", resetPointer);
 
+  const cards = [
+    ".project", ".service-grid article", ".quest-visual", ".case-media",
+    ".srv-tool-row", ".srv-price-row", ".srv-timeline li",
+    ".cp-next li", ".cp-final-visual", ".ap-principles li",
+  ].join(",");
+  const headings = [
+    ".section-heading h2", ".services-intro h2", ".about-copy h2",
+    ".quest-copy h2", ".contact h2", ".work-index h2", ".case-section h2",
+    ".case-next h2", ".services-page h2", ".contact-page h2", ".about-page h2",
+    ".index-hero h1", ".case-hero h1", ".srv-hero h1", ".cp-hero h1",
+  ].join(",");
   const observer = new IntersectionObserver(
     (entries) => {
+      // Only stagger siblings crossing together in the same visual row.
+      // Measure before applying transforms, including after a breakpoint change.
+      const rows = new Map<Element, { top: number; column: number }>();
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
+        const element = entry.target as HTMLElement;
+        observer.unobserve(element);
+        if (!element.classList.contains("will-reveal")) continue;
+        const parent = element.parentElement;
+        if (parent && element.classList.contains("motion-card")) {
+          const top = entry.boundingClientRect.top;
+          const previous = rows.get(parent);
+          const column = previous && Math.abs(top - previous.top) < 2
+            ? previous.column + 1 : 0;
+          rows.set(parent, { top, column });
+          element.style.setProperty("--card-delay", Math.min(column, 4) * 90 + "ms");
+        }
+        element.classList.add("is-revealed");
       }
     },
-    { threshold: 0.08 },
+    { threshold: 0 },
   );
-  document
-    .querySelectorAll<HTMLElement>(
-      ".section-top, .section-heading, .project, .services-intro, .service-grid article, .about-visual, .about-copy, .contact",
-    )
-    .forEach((element) => {
-      // Leave initially visible content visible; animate only upcoming content.
-      if (element.getBoundingClientRect().top < innerHeight) return;
-      element.classList.add("will-reveal");
-      observer.observe(element);
-    });
+
+  const clearReveal = (element: HTMLElement) => {
+    observer.unobserve(element);
+    element.classList.remove("will-reveal", "is-revealed", "motion-card", "motion-title");
+    element.style.removeProperty("--card-delay");
+  };
+  // Never mask a focused link or a destination reached from a project card.
+  const showDestination = () => {
+    document.querySelectorAll<HTMLElement>(
+      ".will-reveal:is(:target, :focus-within), :target .will-reveal",
+    ).forEach(clearReveal);
+  };
+  const atStart = initialLoad && !location.hash && window.scrollY === 0;
+  const targets = document.querySelectorAll<HTMLElement>(
+    [cards, headings, ".section-top", ".about-visual"].join(","),
+  );
+  for (const element of targets) {
+    const card = element.matches(cards);
+    const title = element.matches(headings);
+    if ((!atStart || (!card && !title)) && element.getBoundingClientRect().top < innerHeight) continue;
+    element.classList.add("will-reveal");
+    if (card) element.classList.add("motion-card");
+    if (title) element.classList.add("motion-title");
+    observer.observe(element);
+  }
+  showDestination();
+  document.addEventListener("focusin", showDestination);
+  window.addEventListener("hashchange", showDestination);
 
   let frame = 0;
   function updateParallax() {
@@ -89,11 +133,9 @@ function configureMotion() {
     window.removeEventListener("scroll", onScroll);
     cancelAnimationFrame(frame);
     visual?.style.removeProperty("--parallax-y");
-    document
-      .querySelectorAll(".will-reveal")
-      .forEach((element) =>
-        element.classList.remove("will-reveal", "is-revealed"),
-      );
+    document.removeEventListener("focusin", showDestination);
+    window.removeEventListener("hashchange", showDestination);
+    targets.forEach(clearReveal);
   };
 }
 toggle?.addEventListener("click", () => {
@@ -102,3 +144,4 @@ toggle?.addEventListener("click", () => {
 });
 preference.addEventListener("change", configureMotion);
 configureMotion();
+initialLoad = false;
