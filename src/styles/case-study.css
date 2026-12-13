@@ -263,7 +263,7 @@
   margin-top: 25px;
   line-height: 1;
 }
-.case-next h2 span {
+.case-next h2 span:not(.rise-word) {
   color: var(--blue);
   font-family: "DejaVu Sans", sans-serif;
   font-variant-emoji: text;

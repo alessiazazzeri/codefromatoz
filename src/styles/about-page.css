@@ -237,6 +237,7 @@
   color: #162ba5;
 }
 .ap-offline-star {
+  width: fit-content;
   display: block;
   font:
     60px/1 "DejaVu Sans",
@@ -306,16 +307,13 @@
 }
 @keyframes ap-arrive {
   from {
-    translate: 0 10px;
+    translate: 0 5px;
   }
   to {
     translate: 0 0;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ap-motion .ap-hero h1 {
-    animation: ap-arrive 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
   .ap-motion .ap-hero-intro {
     animation: ap-arrive 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
   }
@@ -323,7 +321,7 @@
     animation: ap-arrive 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) 0.16s both;
   }
   .ap-motion [data-about-reveal].ap-pending {
-    translate: 0 10px;
+    translate: 0 5px;
     transition: translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .ap-motion [data-about-reveal].ap-pending.ap-inview {
