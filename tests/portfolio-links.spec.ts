@@ -34,6 +34,7 @@ test("card collegate per ogni case study esistente e link interni validi", async
   const sequence = [
     "p-mari-best-catering-ltd",
     "add-group",
+    "avs-empoli",
     "elena-bianchi",
     "centro-fitness",
     "luxury-hair-studio",

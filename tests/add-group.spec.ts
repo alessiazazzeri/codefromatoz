@@ -18,9 +18,9 @@ for (const width of [320, 375, 768, 1440]) {
     await expect(page.locator(".add-case img")).toHaveCount(5);
     await expect(page.locator(".add-next")).toHaveAttribute(
       "data-next-project",
-      "/work/elena-bianchi",
+      "/work/avs-empoli",
     );
-    await expect(page.locator(".add-next a")).toHaveAttribute("href", "/work/elena-bianchi");
+    await expect(page.locator(".add-next a")).toHaveAttribute("href", "/work/avs-empoli");
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

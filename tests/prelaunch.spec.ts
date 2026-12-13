@@ -29,7 +29,8 @@ test('metadata centralizzati, sitemap, robots, social e icone', async ({ page, r
   }
   expect(new Set(locations).size).toBe(locations.length);
   for (const url of locations) expect(new URL(url).origin).toBe(domain);
-  expect(locations).toHaveLength(11);
+  expect(locations).toHaveLength(12);
+  expect(locations).toContain(`${domain}/work/avs-empoli`);
   const robots = await (await request.get('/robots.txt')).text();
   expect(robots).toContain(`Sitemap: ${domain}/sitemap-index.xml`);
   expect(robots).not.toContain('Disallow: /privacy-policy');

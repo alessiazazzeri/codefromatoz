@@ -5,6 +5,7 @@ const projects = [
   "centro-fitness",
   "luxury-hair-studio",
   "centro-estetico",
+    "avs-empoli",
 ];
 for (const slug of projects)
   for (const width of [320, 375, 768, 1440]) {

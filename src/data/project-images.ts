@@ -1,3 +1,6 @@
+import avsMobile from '../assets/projects/avs-empoli-mobile.jpg';
+import avsDetail from '../assets/projects/avs-empoli-iniziative.jpg';
+import avs from '../assets/projects/avs-empoli.jpg';
 import elenaMobile from '../assets/projects/elena-bianchi-mobile.png';
 import fitnessMobile from '../assets/projects/gym-center-mobile.png';
 import hairMobile from '../assets/projects/luxury-hair-mobile.png';
@@ -24,6 +27,7 @@ import type { PortfolioImage } from './portfolio';
 // Explicit associations verified against the supplied screenshots.
 // Repository source originals remain untouched; only responsive derivatives are published.
 export const projectImages: Record<string, PortfolioImage> = {
+  'avs-empoli': { source: avs, alt: 'AVS Empoli, piazza Farinata degli Uberti e accessi a contatti e iniziative' },
   'p-mari-best-catering-ltd': { source: mari, alt: 'Homepage P.Mari: catalogo di attrezzature per la ristorazione', position: '0% 50%' },
   'add-group': { source: add, alt: 'Homepage ADD Group: presentazione aziendale e offerta per partner business', position: '0% 50%' },
   'elena-bianchi': { source: elena, alt: 'Homepage Elena Bianchi: presentazione della psicologa e dei suoi servizi', position: '0% 50%' },
@@ -34,6 +38,7 @@ export const projectImages: Record<string, PortfolioImage> = {
 };
 
 export const projectDetails = {
+  'avs-empoli': { source: avsDetail, alt: 'Presentazione del gruppo e schede delle iniziative locali' },
   mariSearch: { source: mariSearch, alt: 'Ricerca P.Mari con suggerimenti di categorie e prodotti' },
   mariCatalogue: { source: mariCatalogue, alt: 'P.Mari: categorie del catalogo di attrezzature per la ristorazione' },
   mariProduct: { source: mariProduct, alt: 'P.Mari: scheda forno con caratteristiche e richiesta di disponibilità' },
@@ -47,6 +52,7 @@ export const projectDetails = {
 } satisfies Record<string, PortfolioImage>;
 
 export const projectMobile: Record<string, PortfolioImage> = {
+  'avs-empoli': { source: avsMobile, alt: 'AVS Empoli su smartphone con menu compatto e pulsanti sovrapposti in colonna' },
   'elena-bianchi': { source: elenaMobile, alt: 'Elena Bianchi su mobile: presentazione e contatto per un colloquio' },
   'centro-fitness': { source: fitnessMobile, alt: 'Gym Center su mobile: presentazione e invito a iniziare' },
   'luxury-hair-studio': { source: hairMobile, alt: 'Luxury Hair Studio su mobile: salone e prenotazione' },

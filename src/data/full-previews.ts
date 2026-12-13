@@ -5,7 +5,7 @@ import fitness from '../assets/projects/full/gym-center-full.webp';
 import hair from '../assets/projects/full/luxury-hair-full.webp';
 import beauty from '../assets/projects/full/sito-estetista-full.webp';
 import type { ImageMetadata } from 'astro';
-// Full-page source files; all six associations verified visually.
+import avs from '../assets/projects/full/avs-empoli-full.jpg';
 export const fullPreviews: Record<string, ImageMetadata> = {
   'p-mari-best-catering-ltd': mari,
   'add-group': add,
@@ -13,4 +13,5 @@ export const fullPreviews: Record<string, ImageMetadata> = {
   'centro-fitness': fitness,
   'luxury-hair-studio': hair,
   'centro-estetico': beauty,
+  'avs-empoli': avs,
 };

@@ -17,7 +17,7 @@ import ProjectVisual from '../components/ProjectVisual.astro';
       <div class="index-intro"><p>Una selezione di siti progettati,<br />sviluppati e portati online.</p><span aria-hidden="true">↙︎</span></div>
     </section>
     <section id="client-work" class="client-work section-anchor" aria-labelledby="client-title">
-      <div class="index-section-top"><h2 id="client-title">CLIENT WORK</h2><span class="eyebrow">01 — 06</span></div>
+      <div class="index-section-top"><h2 id="client-title">CLIENT WORK</h2><span class="eyebrow">01 — {String(clientWork.length).padStart(2, '0')}</span></div>
       <div class="editorial-grid">
         {clientWork.map((project, index) => <article id={project.slug} tabindex="-1" aria-labelledby={`work-name-${project.slug}`} class={`project ${project.type}`} data-work-path={`/work/${project.slug}`}>
           <ProjectVisual image={projectImages[project.slug]} number={String(index + 1).padStart(2, '0')} slug={project.slug} />
