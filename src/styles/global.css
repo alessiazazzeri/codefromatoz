@@ -243,7 +243,7 @@ sup {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marquee 35s linear infinite;
+  animation: marquee 65s linear infinite;
 }
 .marquee-track > span {
   display: flex;
@@ -1060,9 +1060,6 @@ sup {
   font-variant-emoji: text;
 }
 /* Brand and motion: transforms never alter the approved grid. */
-.sculpture {
-  transform: translate3d(0, var(--parallax-y, 0px), 0);
-}
 .sculpture-a {
   font-size: clamp(200px, 29vw, 450px);
   transform: rotate(-14deg) translate(-22%, -14%);
@@ -1189,192 +1186,84 @@ sup {
     background: var(--purple);
   }
 }
-/* Fold each line up from its baseline, then settle back on the grid. */
+/* Text settles once. Only the small ornaments respond to the pointer. */
 @keyframes word-rise {
-  0% { transform: perspective(7em) translateY(.48em) rotateX(-86deg) skewX(-12deg); clip-path: inset(0 0 100%); }
-  62% { transform: perspective(7em) translateY(-.04em) rotateX(10deg) skewX(2deg); clip-path: inset(-15%); }
-  100% { transform: perspective(7em) translateY(0) rotateX(0) skewX(0); clip-path: inset(-15%); }
+  from { transform: translateY(min(.18em, 22px)) rotate(2deg); opacity: .8; }
+  to { transform: none; opacity: 1; }
 }
-@keyframes spark-pop {
-  from { rotate: -210deg; scale: 0; }
-  65% { rotate: 14deg; scale: 1.18; }
+@keyframes title-arrive {
+  from { translate: 0 8px; }
+  to { translate: 0 0; }
 }
-@keyframes fly-in {
-  from { translate: var(--start-x) var(--start-y); rotate: var(--start-angle); scale: .35; }
-  70% { translate: 0 0; rotate: 0deg; scale: 1.09; }
+@keyframes ink-in {
+  from { opacity: .78; }
+  to { opacity: 1; }
 }
-@keyframes rock {
-  0%, 100% { rotate: 0deg; }
-  25% { rotate: 6deg; }
-  75% { rotate: -6deg; }
+@keyframes star-turn {
+  from { rotate: -55deg; }
+  to { rotate: 0deg; }
 }
-@keyframes orbit {
-  from { rotate: -110deg; scale: .2; }
+@keyframes ring-settle {
+  from { rotate: var(--arc, -12deg); opacity: .4; }
+  to { rotate: 0deg; opacity: 1; }
+}
+@keyframes arrow-in {
+  from { translate: var(--arrow-x, -7px) var(--arrow-y, 7px); opacity: .3; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes symbol-in {
+  from { rotate: -12deg; scale: .85; }
   to { rotate: 0deg; scale: 1; }
 }
-/* Keep the grid in place while each panel unfolds towards the viewer. */
-@keyframes card-arrive {
-  from {
-    transform: perspective(1100px) translateY(min(12vw, 105px)) rotateX(28deg) rotateZ(var(--tilt, -5deg)) scale(.83);
-    clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);
-  }
-  48% { clip-path: polygon(0 0, 100% 0, 100% 78%, 0 100%); }
-  72% {
-    transform: perspective(1100px) translateY(-5px) rotateX(-2deg) rotateZ(0deg) scale(1);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  }
-}
-@keyframes card-detail {
-  from { transform: translateY(1.2em) skewX(-8deg); clip-path: inset(0 0 100%); }
-  to { transform: none; clip-path: inset(-8%); }
-}
-@keyframes image-settle {
-  from { scale: 1.18; }
-  to { scale: 1; }
-}
-@keyframes assemble {
-  from { scale: .72; rotate: var(--entry-angle, 18deg); }
-}
-@keyframes hero-arrive {
-  from {
-    transform: translateY(14px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@keyframes slow-turn {
-  to {
-    rotate: 360deg;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
-  .motion-enabled .hero-main > .eyebrow,
-  .motion-enabled .hero-bottom,
-  .motion-enabled .hero-art {
-    animation: hero-arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
   .motion-enabled .hero-word {
     display: inline-block;
-    transform-origin: center bottom;
+    transform-origin: left bottom;
   }
   .hero-intro .hero-word {
-    animation: word-rise 850ms cubic-bezier(.3,.72,.24,1) backwards;
+    animation: word-rise 640ms cubic-bezier(.2,.8,.2,1) backwards;
   }
-  .hero-intro .hero-word:nth-of-type(2) { animation-delay: 120ms; }
-  .hero-intro em.hero-word { animation-delay: 240ms; }
-  .hero-intro .hero-spark {
-    animation: spark-pop 900ms cubic-bezier(.2,.8,.25,1) 320ms backwards;
+  .hero-intro .hero-word:nth-of-type(2) { animation-delay: 80ms; }
+  .hero-intro em.hero-word { animation-delay: 160ms; }
+  .hero-intro .hero-spark,
+  .hero-intro .sculpture-star,
+  .motion-enabled .is-revealed:is(.big-star, .contact-top > span, .ap-portrait-star, .ap-offline-star, .quests-heading > span),
+  .motion-enabled .about-visual.is-revealed .about-decoration-star {
+    animation: star-turn 1050ms cubic-bezier(.2,.75,.22,1) backwards;
   }
-
-  /* Individual transforms preserve the original A/Z poses at every breakpoint. */
-  .motion-enabled .sculpture > span {
-    transition: translate 480ms cubic-bezier(.2,.8,.2,1);
-    translate: var(--pointer-x, 0px) var(--pointer-y, 0px);
-  }
-  .motion-enabled .sculpture :is(.sculpture-z, .sculpture-ring-secondary) {
-    translate: calc(-1 * var(--pointer-x, 0px)) calc(-1 * var(--pointer-y, 0px));
-  }
-  .sculpture-a {
-    --start-x: -135%;
-    --start-y: 85%;
-    --start-angle: -65deg;
-    --delay: 0ms;
-    --direction: normal;
-  }
-  .sculpture-z {
-    --start-x: 135%;
-    --start-y: -85%;
-    --start-angle: 65deg;
-    --delay: 140ms;
-    --direction: reverse;
-  }
-  .motion-enabled :is(.sculpture-a, .sculpture-z) {
-    animation: rock 7s ease-in-out infinite var(--direction);
-  }
-  .hero-intro :is(.sculpture-a, .sculpture-z) {
-    animation:
-      fly-in 1100ms cubic-bezier(.22,.74,.27,1) var(--delay) backwards,
-      rock 7s ease-in-out calc(1100ms + var(--delay)) infinite var(--direction);
-  }
-  .motion-enabled .sculpture-ring {
-    animation: slow-turn 20s linear infinite;
-  }
+  .hero-intro .hero-spark { animation-delay: 140ms; }
   .hero-intro .sculpture-ring {
-    animation: orbit 1250ms cubic-bezier(.15,.83,.3,1) backwards,
-               slow-turn 20s linear 1250ms infinite;
-  }
-  .motion-enabled .sculpture-ring-secondary {
-    animation-direction: reverse;
-    animation-duration: 28s;
+    animation: ring-settle 1350ms cubic-bezier(.2,.75,.22,1) backwards;
   }
   .hero-intro .sculpture-ring-secondary {
-    animation: orbit 1250ms cubic-bezier(.15,.83,.3,1) backwards,
-               slow-turn 28s linear 1250ms infinite reverse;
+    --arc: 10deg;
+    animation-delay: 100ms;
   }
-  .hero-intro .sculpture-arrow {
-    animation: spark-pop 850ms cubic-bezier(.2,.8,.25,1) 420ms backwards;
+  .motion-enabled .sculpture :is(.sculpture-star, .sculpture-arrow, .sculpture-ring) {
+    transition: translate 600ms cubic-bezier(.2,.75,.22,1);
+    translate: var(--pointer-x, 0px) var(--pointer-y, 0px);
   }
-  /* The full-card link relies on an untransformed h3 and anchor. */
-  .motion-enabled .motion-card .project-caption h3 a > span { display: block; }
-  .motion-enabled .motion-card:nth-child(even) { --tilt: 5deg; }
-  /* Keep the service grid borders and hover targets fixed during entry. */
-  .motion-enabled .motion-card.is-revealed:not(.service-grid article),
-  .motion-enabled .service-grid .motion-card.is-revealed .service-meta {
-    transform-origin: 50% 30%;
-    animation: card-arrive 880ms cubic-bezier(.22,.74,.28,1) var(--card-delay, 0ms) backwards;
-  }
-  .motion-enabled .motion-card.is-revealed .project-art img {
-    transform-origin: center top;
-    animation: image-settle 1100ms cubic-bezier(.2,.8,.25,1) var(--card-delay, 0ms) backwards;
-  }
-  .motion-enabled .motion-card.is-revealed :is(.project-caption h3 a > span, .project-caption p, .service-meta + h3, .service-meta ~ p) {
-    animation: card-detail 540ms cubic-bezier(.2,.8,.25,1) calc(var(--card-delay, 0ms) + 280ms) backwards;
-  }
-  .motion-enabled .service-grid .motion-card.is-revealed .service-meta ~ p {
-    animation-delay: calc(var(--card-delay, 0ms) + 360ms);
+  .motion-enabled .sculpture :is(.sculpture-arrow, .sculpture-ring-secondary) {
+    translate: calc(-1 * var(--pointer-x, 0px)) calc(-1 * var(--pointer-y, 0px));
   }
   .motion-enabled .motion-title.is-revealed {
-    transform-origin: center bottom;
-    animation: word-rise 760ms cubic-bezier(.25,.72,.24,1) backwards;
+    animation: title-arrive 540ms cubic-bezier(.2,.75,.22,1) backwards;
   }
-  .motion-enabled #work .index-image--home .portfolio-image {
-    transition: translate 550ms cubic-bezier(.2,.7,.2,1);
+  /* Fade the picture only. Never move a card, its text or its hit area. */
+  .motion-enabled .motion-card.is-revealed :is(.project-art, .media-canvas, .quest-art) img,
+  .motion-enabled .case-media.is-revealed > img {
+    animation: ink-in 480ms ease-out var(--card-delay, 0ms) backwards;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .motion-enabled #work .project:hover .portfolio-image {
-      translate: 0 -15%;
-      transition-duration: 1.6s;
-    }
+  .motion-enabled :is(.heading-arrow, .quest-corner, .index-intro > span) {
+    --arrow-x: 7px;
+    --arrow-y: -7px;
   }
-  .motion-enabled #work .project:focus-within .portfolio-image {
-    translate: 0 -15%;
-    transition-duration: 1.6s;
+  .motion-enabled .cp-final-visual > span { --arrow-x: 0px; }
+  .motion-enabled .is-revealed:is(.heading-arrow, .contact-arrow, .quest-corner, .index-intro > span, .cp-final-visual > span, .visual-gallery-top > span, .project-caption > span) {
+    animation: arrow-in 650ms cubic-bezier(.2,.75,.22,1) var(--card-delay, 0ms) backwards;
   }
-  .motion-enabled #services .is-revealed .service-symbol {
-    animation: assemble 650ms cubic-bezier(.2,.85,.25,1.25) calc(var(--card-delay, 0ms) + 180ms) backwards;
-  }
-  .motion-enabled .hero-bottom {
-    animation-delay: 0.2s;
-  }
-  .motion-enabled .hero-art {
-    animation-delay: 0.15s;
-  }
-  .motion-enabled .sculpture-star,
-  .motion-enabled .big-star,
-  .motion-enabled .contact-top > span {
-    animation: slow-turn 65s linear infinite;
-  }
-  .motion-enabled .big-star {
-    animation-direction: reverse;
-    animation-duration: 85s;
-  }
-  .motion-enabled .will-reveal:not(.motion-card, .motion-title) {
-    transform: translateY(18px);
-    transition: transform 750ms cubic-bezier(.2,.7,.2,1);
-  }
-  .motion-enabled .will-reveal.is-revealed:not(.motion-card, .motion-title) {
-    transform: none;
+  .motion-enabled .motion-card.is-revealed :is(.service-symbol, .srv-tool-symbol) {
+    animation: symbol-in 600ms cubic-bezier(.2,.75,.22,1) var(--card-delay, 0ms) backwards;
   }
   .marquee:hover .marquee-track {
     animation-play-state: paused;

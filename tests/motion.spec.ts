@@ -8,25 +8,20 @@ for (const width of [390, 1440]) {
     await expect(page.locator("html")).toHaveClass(/motion-enabled/);
     const letter = page.locator(".sculpture-a");
     const ring = page.locator(".sculpture-ring-secondary");
-    await expect(letter).toHaveCSS("animation-name", "fly-in, rock");
-    await expect(ring).toHaveCSS("animation-name", "orbit, slow-turn");
-    await expect(page.locator("em.hero-word")).toHaveCSS("animation-delay", "0.24s");
+    await expect(letter).toHaveCSS("animation-name", "none");
+    await expect(ring).toHaveCSS("animation-name", "ring-settle");
+    await expect(page.locator("em.hero-word")).toHaveCSS("animation-delay", "0.16s");
     const toggle = page.getByRole("button", {
       name: "Metti in pausa le animazioni",
     });
     await expect(toggle).toBeVisible();
     await expect(page.locator(".sculpture-star")).toHaveCSS(
       "animation-name",
-      "slow-turn",
+      "star-turn",
     );
-    await page.evaluate(() => scrollTo(0, 160));
-    await expect
-      .poll(() =>
-        page
-          .locator(".sculpture")
-          .evaluate((e) => e.style.getPropertyValue("--parallax-y")),
-      )
-      .not.toBe("0px");
+    await expect(ring).toHaveCSS("animation-iteration-count", "1");
+    await expect(letter).toHaveCSS("translate", "none");
+    await expect(page.locator(".sculpture")).toHaveCSS("transform", "none");
     const card = page.locator(".project").first();
     await card.scrollIntoViewIfNeeded();
     await expect(card).toHaveClass(/is-revealed/);
@@ -46,7 +41,7 @@ for (const width of [390, 1440]) {
     );
     await page.getByRole("button", { name: "Riprendi le animazioni" }).click();
     await expect(page.locator("html")).toHaveClass(/motion-enabled/);
-    await expect(letter).toHaveCSS("animation-name", "rock");
+    await expect(letter).toHaveCSS("animation-name", "none");
     await expect(page.locator("em.hero-word")).toHaveCSS("animation-name", "none");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(toggle).toBeHidden();
@@ -106,12 +101,16 @@ test("hero interattiva e anteprima completa anche con tastiera", async ({ page }
 
   const project = page.locator("#work .project").first();
   const image = project.locator("img");
+  await project.hover();
+  await expect(image).toHaveCSS("translate", "none");
+  await expect(image).toHaveCSS("scale", "none");
+  await expect(art.locator(".sculpture-a")).toHaveCSS("translate", "none");
   await project.locator("a").focus();
-  await expect(image).toHaveCSS("translate", "0px -15%");
+  await expect(image).toHaveCSS("translate", "none");
   expect(await image.evaluate(el => {
     const frame = el.parentElement!.getBoundingClientRect();
     const rect = el.getBoundingClientRect();
-    return rect.top < frame.top && rect.bottom >= frame.bottom;
+    return Math.abs(rect.top - frame.top) < 1 && rect.bottom >= frame.bottom - 1;
   })).toBe(true);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(image).toHaveCSS("translate", "none");
@@ -125,9 +124,13 @@ for (const width of [390, 1440]) {
     await page.goto("/");
     const projects = page.locator("#work .project");
     await projects.first().scrollIntoViewIfNeeded();
-    await expect(projects.first()).toHaveCSS("animation-name", "card-arrive");
+    await expect(projects.first()).toHaveCSS("transform", "none");
+    await expect(projects.first().locator("img")).toHaveCSS("animation-name", "ink-in");
+    const arrow = projects.first().locator(".project-caption > span");
+    await arrow.scrollIntoViewIfNeeded();
+    await expect(arrow).toHaveCSS("animation-name", "arrow-in");
     await projects.nth(1).scrollIntoViewIfNeeded();
-    await expect(projects.nth(1)).toHaveCSS("animation-delay", width === 390 ? "0s" : "0.09s");
+    await expect(projects.nth(1).locator("img")).toHaveCSS("animation-delay", width === 390 ? "0s" : "0.065s");
     await projects.first().locator("a").focus();
     await expect(projects.first()).toHaveCSS("animation-name", "none");
     await page.goto("/work#add-group");
@@ -137,20 +140,23 @@ for (const width of [390, 1440]) {
 }
 
 test("ingressi interni e movimento ridotto", async ({ page }) => {
-  for (const [path, selector] of [
-    ["/work", ".editorial-grid .project"],
-    ["/work/elena-bianchi", ".visual-gallery .case-media"],
-    ["/services", ".srv-price-row"],
-    ["/about", ".ap-principles li"],
-    ["/contact", ".cp-next li"],
+  for (const [path, selector, effect] of [
+    ["/work", ".editorial-grid .project img", "ink-in"],
+    ["/work/elena-bianchi", ".visual-gallery .case-media img", "ink-in"],
+    ["/services", ".srv-tool-symbol", "symbol-in"],
+    ["/about", ".ap-offline-star", "star-turn"],
+    ["/contact", ".cp-final-visual > span[aria-hidden]", "arrow-in"],
   ]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto(path);
-    const card = page.locator(selector).first();
-    await card.scrollIntoViewIfNeeded();
-    await expect(card).toHaveCSS("animation-name", "card-arrive");
+    const accent = page.locator(selector).first();
+    await accent.scrollIntoViewIfNeeded();
+    await expect(accent).toHaveCSS("animation-name", effect);
+    await expect(accent).toHaveCSS("animation-iteration-count", "1");
+    await expect(page.locator(".srv-price-row, .ap-principles li, .cp-next li")
+      .evaluateAll(rows => rows.every(el => getComputedStyle(el).transform === "none"))).resolves.toBe(true);
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect(card).toHaveCSS("animation-name", "none");
+    await expect(accent).toHaveCSS("animation-name", "none");
     await expect(page.locator(".will-reveal")).toHaveCount(0);
   }
 });

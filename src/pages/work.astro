@@ -21,7 +21,7 @@ import ProjectVisual from '../components/ProjectVisual.astro';
       <div class="editorial-grid">
         {clientWork.map((project, index) => <article id={project.slug} tabindex="-1" aria-labelledby={`work-name-${project.slug}`} class={`project ${project.type}`} data-work-path={`/work/${project.slug}`}>
           <ProjectVisual image={projectImages[project.slug]} number={String(index + 1).padStart(2, '0')} slug={project.slug} />
-          <div class="project-caption"><h3 id={`work-name-${project.slug}`}>{project.published ? <a href={`/work/${project.slug}`}><span>{project.name}</span></a> : project.name}</h3><span aria-hidden="true">↗︎</span><p>{project.tags}</p></div>
+          <div class="project-caption"><h3 id={`work-name-${project.slug}`}>{project.published ? <a href={`/work/${project.slug}`}>{project.name}</a> : project.name}</h3><span aria-hidden="true">↗︎</span><p>{project.tags}</p></div>
         </article>)}
       </div>
     </section>
