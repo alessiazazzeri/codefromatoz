@@ -6,4 +6,5 @@ export const clientWork = [
   { name: 'Landing page Centro Fitness', tags: 'LANDING PAGE / WEB DESIGN', slug: 'centro-fitness', type: 'bad', published: true },
   { name: 'Luxury Hair Studio', tags: 'WEB DESIGN / WORDPRESS', slug: 'luxury-hair-studio', type: 'mari', published: true },
   { name: 'Sito web Centro Estetico', tags: 'WEB DESIGN / WORDPRESS', slug: 'centro-estetico', type: 'health', published: true },
+  { name: 'AVS Empoli', tags: 'WEB DESIGN / WORDPRESS / GUTENBERG', slug: 'avs-empoli', type: 'fun', published: true },
 ];

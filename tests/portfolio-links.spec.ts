@@ -38,6 +38,7 @@ test("card collegate per ogni case study esistente e link interni validi", async
     "centro-fitness",
     "luxury-hair-studio",
     "centro-estetico",
+    "avs-empoli",
   ];
   for (let index = 0; index < sequence.length; index++) {
     await page.goto(`/work/${sequence[index]}`);

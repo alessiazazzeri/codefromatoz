@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 const assets = {
+  'avs-empoli': 'avs-empoli',
   'p-mari-best-catering-ltd': 'p-mari-best-catering',
   'add-group': 'add-group',
   'elena-bianchi': 'elena-bianchi',
@@ -7,8 +8,9 @@ const assets = {
   'luxury-hair-studio': 'luxury-hair-studio',
   'centro-estetico': 'sito-estetista',
 };
-const previewAssets: Record<string, string> = { 'p-mari-best-catering-ltd': 'p-mari-full', 'add-group': 'add-group-full', 'elena-bianchi': 'elena-bianchi-full', 'centro-fitness': 'gym-center-full', 'luxury-hair-studio': 'luxury-hair-full', 'centro-estetico': 'sito-estetista-full' };
+const previewAssets: Record<string, string> = { 'avs-empoli': 'avs-empoli-full', 'p-mari-best-catering-ltd': 'p-mari-full', 'add-group': 'add-group-full', 'elena-bianchi': 'elena-bianchi-full', 'centro-fitness': 'gym-center-full', 'luxury-hair-studio': 'luxury-hair-full', 'centro-estetico': 'sito-estetista-full' };
 const details: Record<string, string[]> = {
+  'avs-empoli': ['avs-empoli-iniziative', 'avs-empoli-mobile'],
   'p-mari-best-catering-ltd': ['p-mari-lista-prodotti', 'p-mari-prodotto-singolo', 'p-mari-search'],
   'add-group': ['add-group-sector', 'add-group-visual', 'add-group-mobile'],
   'elena-bianchi': ['elena-bianchi-servizi', 'elena-bianchi-mobile'],
@@ -22,7 +24,7 @@ for (const width of [375, 1440]) {
     for (const path of ['/', '/work']) {
       await page.goto(path);
       const cards = page.locator('.project');
-      await expect(cards).toHaveCount(path === '/' ? 4 : 6);
+      await expect(cards).toHaveCount(path === '/' ? 4 : Object.keys(assets).length);
       await expect(cards.locator('.art-mark, .placeholder-label')).toHaveCount(0);
       let index = 0;
       for (const card of await cards.all()) {
