@@ -10,9 +10,9 @@ const sizes = context === 'home'
   ? '(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) 47vw, 24vw'
   : '(max-width: 600px) calc(100vw - 40px), 55vw';
 const priority = context === 'index' && number === '01';
-// The tallest existing frame is 3:4. Retain the full source width and only
-// pre-trim pixels below that viewport, avoiding delivery of the entire page.
-const previewHeight = Math.ceil(source.width * 4 / 3);
+// Home keeps extra vertical content for a 15% pan. Even at its end,
+// 1.6 × 0.85 = 1.36 still covers the tallest (3:4) frame.
+const previewHeight = Math.ceil(source.width * (context === 'home' ? 1.6 : 4 / 3));
 const widths = [...new Set([320, 480, source.width])].filter(width => width <= source.width);
 ---
 <div class={`project-art has-image index-image index-image--${slug} index-image--${context}`}>
