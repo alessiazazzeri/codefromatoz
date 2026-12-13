@@ -6,6 +6,11 @@ for (const width of [390, 1440]) {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/");
     await expect(page.locator("html")).toHaveClass(/motion-enabled/);
+    const letter = page.locator(".sculpture-a");
+    const ring = page.locator(".sculpture-ring-secondary");
+    await expect(letter).toHaveCSS("animation-name", "fly-in, rock");
+    await expect(ring).toHaveCSS("animation-name", "orbit, slow-turn");
+    await expect(page.locator("em.hero-word")).toHaveCSS("animation-delay", "0.24s");
     const toggle = page.getByRole("button", {
       name: "Metti in pausa le animazioni",
     });
@@ -33,12 +38,16 @@ for (const width of [390, 1440]) {
       "animation-name",
       "none",
     );
+    await expect(letter).toHaveCSS("animation-name", "none");
+    await expect(ring).toHaveCSS("animation-name", "none");
     await expect(page.locator(".marquee-track")).toHaveCSS(
       "animation-name",
       "none",
     );
     await page.getByRole("button", { name: "Riprendi le animazioni" }).click();
     await expect(page.locator("html")).toHaveClass(/motion-enabled/);
+    await expect(letter).toHaveCSS("animation-name", "rock");
+    await expect(page.locator("em.hero-word")).toHaveCSS("animation-name", "none");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(toggle).toBeHidden();
     await expect(page.locator(".sculpture-star")).toHaveCSS(

@@ -1189,7 +1189,30 @@ sup {
     background: var(--purple);
   }
 }
+/* Fold each line up from its baseline, then settle back on the grid. */
 @keyframes word-rise {
+  0% { transform: perspective(7em) translateY(.48em) rotateX(-86deg) skewX(-12deg); clip-path: inset(0 0 100%); }
+  62% { transform: perspective(7em) translateY(-.04em) rotateX(10deg) skewX(2deg); clip-path: inset(-15%); }
+  100% { transform: perspective(7em) translateY(0) rotateX(0) skewX(0); clip-path: inset(-15%); }
+}
+@keyframes spark-pop {
+  from { rotate: -210deg; scale: 0; }
+  65% { rotate: 14deg; scale: 1.18; }
+}
+@keyframes fly-in {
+  from { translate: var(--start-x) var(--start-y); rotate: var(--start-angle); scale: .35; }
+  70% { translate: 0 0; rotate: 0deg; scale: 1.09; }
+}
+@keyframes rock {
+  0%, 100% { rotate: 0deg; }
+  25% { rotate: 6deg; }
+  75% { rotate: -6deg; }
+}
+@keyframes orbit {
+  from { rotate: -110deg; scale: .2; }
+  to { rotate: 0deg; scale: 1; }
+}
+@keyframes work-rise {
   from { transform: translateY(.15em) rotate(3deg) scale(.94); }
 }
 @keyframes assemble {
@@ -1218,16 +1241,20 @@ sup {
   .motion-enabled .hero-art {
     animation: hero-arrive 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   }
-  .motion-enabled .hero-word,
-  .motion-enabled .hero-spark {
+  .motion-enabled .hero-word {
     display: inline-block;
-    transform-origin: left bottom;
-    animation: word-rise 720ms cubic-bezier(.18,.85,.25,1.08) backwards;
+    transform-origin: center bottom;
   }
-  .motion-enabled .hero-word:nth-of-type(2) { animation-delay: 90ms; }
-  .motion-enabled .hero-spark { animation-delay: 160ms; }
-  .motion-enabled em.hero-word { animation-delay: 220ms; }
+  .hero-intro .hero-word {
+    animation: word-rise 850ms cubic-bezier(.3,.72,.24,1) backwards;
+  }
+  .hero-intro .hero-word:nth-of-type(2) { animation-delay: 120ms; }
+  .hero-intro em.hero-word { animation-delay: 240ms; }
+  .hero-intro .hero-spark {
+    animation: spark-pop 900ms cubic-bezier(.2,.8,.25,1) 320ms backwards;
+  }
 
+  /* Individual transforms preserve the original A/Z poses at every breakpoint. */
   .motion-enabled .sculpture > span {
     transition: translate 480ms cubic-bezier(.2,.8,.2,1);
     translate: var(--pointer-x, 0px) var(--pointer-y, 0px);
@@ -1235,17 +1262,49 @@ sup {
   .motion-enabled .sculpture :is(.sculpture-z, .sculpture-ring-secondary) {
     translate: calc(-1 * var(--pointer-x, 0px)) calc(-1 * var(--pointer-y, 0px));
   }
-  .motion-enabled .sculpture-a,
-  .motion-enabled .sculpture-z {
-    animation: assemble 900ms cubic-bezier(.16,1,.3,1) 100ms backwards;
+  .sculpture-a {
+    --start-x: -135%;
+    --start-y: 85%;
+    --start-angle: -65deg;
+    --delay: 0ms;
+    --direction: normal;
   }
-  .motion-enabled .sculpture-z {
-    --entry-angle: -18deg;
-    animation-delay: 210ms;
+  .sculpture-z {
+    --start-x: 135%;
+    --start-y: -85%;
+    --start-angle: 65deg;
+    --delay: 140ms;
+    --direction: reverse;
+  }
+  .motion-enabled :is(.sculpture-a, .sculpture-z) {
+    animation: rock 7s ease-in-out infinite var(--direction);
+  }
+  .hero-intro :is(.sculpture-a, .sculpture-z) {
+    animation:
+      fly-in 1100ms cubic-bezier(.22,.74,.27,1) var(--delay) backwards,
+      rock 7s ease-in-out calc(1100ms + var(--delay)) infinite var(--direction);
+  }
+  .motion-enabled .sculpture-ring {
+    animation: slow-turn 20s linear infinite;
+  }
+  .hero-intro .sculpture-ring {
+    animation: orbit 1250ms cubic-bezier(.15,.83,.3,1) backwards,
+               slow-turn 20s linear 1250ms infinite;
+  }
+  .motion-enabled .sculpture-ring-secondary {
+    animation-direction: reverse;
+    animation-duration: 28s;
+  }
+  .hero-intro .sculpture-ring-secondary {
+    animation: orbit 1250ms cubic-bezier(.15,.83,.3,1) backwards,
+               slow-turn 28s linear 1250ms infinite reverse;
+  }
+  .hero-intro .sculpture-arrow {
+    animation: spark-pop 850ms cubic-bezier(.2,.8,.25,1) 420ms backwards;
   }
   .motion-enabled #work .section-heading.is-revealed h2 em {
     display: inline-block;
-    animation: word-rise 650ms cubic-bezier(.2,.8,.2,1) 90ms backwards;
+    animation: work-rise 650ms cubic-bezier(.2,.8,.2,1) 90ms backwards;
   }
   .motion-enabled #work .project.is-revealed .project-art {
     animation: uncover 800ms cubic-bezier(.2,.8,.2,1) backwards;

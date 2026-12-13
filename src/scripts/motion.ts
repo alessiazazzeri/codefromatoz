@@ -3,6 +3,8 @@ const root = document.documentElement;
 const toggle = document.querySelector<HTMLButtonElement>(".motion-toggle");
 const visual = document.querySelector<HTMLElement>(".sculpture");
 const hero = document.querySelector<HTMLElement>(".hero");
+// Only play the entrance on initial load, never on resume.
+root.classList.toggle("hero-intro", !!hero && !preference.matches && window.scrollY === 0);
 let paused = false;
 let cleanup = () => {};
 
@@ -20,7 +22,10 @@ function configureMotion() {
     );
     toggle.querySelector("span")!.textContent = paused ? ">" : "||";
   }
-  if (!enabled) return;
+  if (!enabled) {
+    root.classList.remove("hero-intro");
+    return;
+  }
 
   const panel = visual?.closest<HTMLElement>(".hero-art");
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
@@ -33,8 +38,8 @@ function configureMotion() {
     const rect = panel.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width - 0.5;
     const y = (event.clientY - rect.top) / rect.height - 0.5;
-    visual.style.setProperty("--pointer-x", `${x * 28}px`);
-    visual.style.setProperty("--pointer-y", `${y * 22}px`);
+    visual.style.setProperty("--pointer-x", `${x * 60}px`);
+    visual.style.setProperty("--pointer-y", `${y * 46}px`);
   };
   panel?.addEventListener("pointermove", followPointer);
   panel?.addEventListener("pointerleave", resetPointer);
