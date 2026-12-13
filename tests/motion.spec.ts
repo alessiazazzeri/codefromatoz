@@ -79,3 +79,32 @@ test("contenuti disponibili senza JavaScript", async ({ browser }) => {
   await expect(page.locator(".will-reveal")).toHaveCount(0);
   await context.close();
 });
+
+test("hero interattiva e anteprima completa anche con tastiera", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const words = page.locator(".hero-word");
+  await expect(words).toHaveCount(3);
+  await expect(words.first()).toHaveCSS("animation-name", "word-rise");
+  const art = page.locator(".hero-art");
+  await art.hover({ position: { x: 90, y: 120 } });
+  const sculpture = page.locator(".sculpture");
+  const offset = () => sculpture.evaluate(e => e.style.getPropertyValue("--pointer-x"));
+  await expect.poll(offset).not.toBe("");
+  await page.mouse.move(10, 10);
+  await expect.poll(offset).toBe("");
+
+  const project = page.locator("#work .project").first();
+  const image = project.locator("img");
+  await project.locator("a").focus();
+  await expect(image).toHaveCSS("translate", "0px -15%");
+  expect(await image.evaluate(el => {
+    const frame = el.parentElement!.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
+    return rect.top < frame.top && rect.bottom >= frame.bottom;
+  })).toBe(true);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(image).toHaveCSS("translate", "none");
+  await expect(words.first()).toHaveCSS("animation-name", "none");
+});

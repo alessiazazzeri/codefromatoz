@@ -22,6 +22,24 @@ function configureMotion() {
   }
   if (!enabled) return;
 
+  const panel = visual?.closest<HTMLElement>(".hero-art");
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
+  const resetPointer = () => {
+    visual?.style.removeProperty("--pointer-x");
+    visual?.style.removeProperty("--pointer-y");
+  };
+  const followPointer = (event: PointerEvent) => {
+    if (!panel || !visual || !finePointer.matches || event.pointerType === "touch") return;
+    const rect = panel.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    visual.style.setProperty("--pointer-x", `${x * 28}px`);
+    visual.style.setProperty("--pointer-y", `${y * 22}px`);
+  };
+  panel?.addEventListener("pointermove", followPointer);
+  panel?.addEventListener("pointerleave", resetPointer);
+  panel?.addEventListener("pointercancel", resetPointer);
+
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -59,6 +77,10 @@ function configureMotion() {
   updateParallax();
   cleanup = () => {
     observer.disconnect();
+    panel?.removeEventListener("pointermove", followPointer);
+    panel?.removeEventListener("pointerleave", resetPointer);
+    panel?.removeEventListener("pointercancel", resetPointer);
+    resetPointer();
     window.removeEventListener("scroll", onScroll);
     cancelAnimationFrame(frame);
     visual?.style.removeProperty("--parallax-y");
