@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { clientWork } from '../src/data/work';
-const names = ['P. Mari Best Catering Equipment', 'ADD Group', 'Elena Bianchi — Psicologa Psicoterapeuta', 'Landing page Centro Fitness', 'Luxury Hair Studio', 'Sito web Centro Estetico', 'AVS Empoli'];
+const names = ['P. Mari Best Catering Equipment', 'ADD Group', 'AVS Empoli', 'Elena Bianchi — Psicologa Psicoterapeuta', 'Landing page Centro Fitness', 'Luxury Hair Studio', 'Sito web Centro Estetico'];
 for (const width of [320, 375, 768, 1440]) {
   test(`/work editoriale a ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
